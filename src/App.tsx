@@ -106,6 +106,24 @@ const DisasterGuardCommandApp: React.FC = () => {
       isRefreshing={loading}
       activeAlertsCount={data?.kpis.activeAlertsCount ?? 0}
     >
+      {data?.systemMeta?.persistenceEngine === 'OFFLINE_DEMO_PREVIEW' && (
+        <div className="bg-sky-50 border border-sky-200 rounded-xl p-3.5 flex items-center justify-between text-xs text-sky-900 shadow-xs">
+          <div className="flex items-center gap-2">
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse shrink-0"></span>
+            <span>
+              <strong>Frontend Preview Mode:</strong> Backend APIs (Node.js & FastAPI ML) are pending deployment. Baseline Assam hydrological and geospatial telemetry is active. All 14 command modules and interactive views are fully accessible.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={loadData}
+            className="px-2.5 py-1 text-xs font-semibold bg-white border border-sky-300 rounded-lg hover:bg-sky-100 text-sky-800 shrink-0 cursor-pointer ml-3"
+          >
+            Refresh Telemetry
+          </button>
+        </div>
+      )}
+
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center justify-between text-xs text-red-800">
           <span>Error loading command data: {error}</span>

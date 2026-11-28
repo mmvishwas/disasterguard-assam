@@ -19,6 +19,63 @@ import {
   PushDeviceRegistrationRecord,
   ResourceOptimizationResponseDto,
 } from '../types/disaster.ts';
+import {
+  SEED_DISTRICTS,
+  SEED_VILLAGES,
+  SEED_PREDICTIONS,
+  SEED_ALERTS,
+  SEED_RELIEF_CENTRES,
+  SEED_RESOURCES,
+  SEED_ALLOCATIONS,
+  SEED_DISASTER_EVENTS,
+  SEED_EMERGENCY_REPORTS,
+  SEED_RAINFALL_SERIES,
+} from '../data/assamSeedData.ts';
+
+export function getOfflineDemoDashboardData(): DashboardSummaryResponse {
+  const totalStockSum = SEED_RESOURCES.reduce((acc, r) => acc + r.totalStock, 0);
+  const availableStockSum = SEED_RESOURCES.reduce((acc, r) => acc + r.availableStock, 0);
+
+  return {
+    kpis: {
+      totalMonitoredDistricts: SEED_DISTRICTS.length,
+      totalMonitoredVillages: SEED_DISTRICTS.reduce((a, d) => a + d.monitoredVillagesCount, 0),
+      highRiskAreasCount: SEED_VILLAGES.filter(
+        (v) =>
+          v.floodRisk === 'CRITICAL' ||
+          v.floodRisk === 'HIGH' ||
+          v.landslideRisk === 'CRITICAL' ||
+          v.landslideRisk === 'HIGH'
+      ).length,
+      activeAlertsCount: SEED_ALERTS.filter(
+        (a) => a.status === 'ACTIVE_VERIFIED' || a.status === 'PENDING_APPROVAL'
+      ).length,
+      estimatedAffectedPopulation: SEED_DISASTER_EVENTS.reduce(
+        (a, e) => a + e.estimatedAffectedPop,
+        0
+      ),
+      availableReliefResourcesPct: Math.round((availableStockSum / totalStockSum) * 100),
+      totalReliefCentres: SEED_RELIEF_CENTRES.length,
+    },
+    districts: SEED_DISTRICTS,
+    villages: SEED_VILLAGES,
+    recentPredictions: SEED_PREDICTIONS,
+    recentAlerts: SEED_ALERTS,
+    reliefCentres: SEED_RELIEF_CENTRES,
+    resources: SEED_RESOURCES,
+    allocations: SEED_ALLOCATIONS,
+    disasterEvents: SEED_DISASTER_EVENTS,
+    reports: SEED_EMERGENCY_REPORTS,
+    rainfallSeries: SEED_RAINFALL_SERIES,
+    systemMeta: {
+      databaseConnected: false,
+      mlFastApiConnected: false,
+      weatherFeedMode: 'SIMULATED_ASSAM_MONSOON',
+      persistenceEngine: 'OFFLINE_DEMO_PREVIEW',
+      lastSyncedAt: new Date().toISOString(),
+    },
+  };
+}
 
 const API_BASE_URL =
   (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_BASE_URL) || '';
@@ -44,14 +101,25 @@ function buildHeaders(token?: string | null): HeadersInit {
 export async function fetchDashboardData(
   token?: string | null
 ): Promise<DashboardSummaryResponse> {
-  const res = await apiFetch('/api/dashboard', {
-    headers: buildHeaders(token),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || 'Failed to load DisasterGuard command data.');
+  try {
+    const res = await apiFetch('/api/dashboard', {
+      headers: buildHeaders(token),
+    });
+    if (!res.ok) {
+      throw new Error(`API responded with status ${res.status}`);
+    }
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new Error('API returned non-JSON response');
+    }
+    return await res.json();
+  } catch (err: any) {
+    console.warn(
+      '[DisasterGuard Frontend] Backend API unavailable or pending deployment. Loading baseline academic telemetry:',
+      err?.message
+    );
+    return getOfflineDemoDashboardData();
   }
-  return res.json();
 }
 
 export async function submitFloodPrediction(

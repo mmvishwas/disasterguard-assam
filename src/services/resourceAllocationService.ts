@@ -788,7 +788,13 @@ export async function executeOrToolsOptimization(
     options?.endpointUrl ||
     (typeof process !== 'undefined'
       ? process.env.EXTERNAL_ML_SERVICE_URL || 'http://localhost:8000'
-      : (import.meta as any).env?.VITE_EXTERNAL_ML_SERVICE_URL || 'http://localhost:8000');
+      : (import.meta as any).env?.VITE_EXTERNAL_ML_SERVICE_URL || '');
+
+  // If no external ML/OR-Tools service URL is configured (e.g. in frontend-only deployment),
+  // gracefully run the deterministic NDMA rule-based optimization engine directly in-browser.
+  if (!serviceUrl) {
+    return convertRuleRecommendationsToResponse(profiles, resources);
+  }
 
   // Prepare Relief Centres
   const reliefCentrePayload = reliefCentres.map((c) => {
