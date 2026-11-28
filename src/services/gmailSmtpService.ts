@@ -168,9 +168,33 @@ function getTransporter(config: SmtpConfig): Transporter | null {
   return cachedTransporter;
 }
 
+export function isHostedSmtpDisabled(): boolean {
+  return (
+    process.env.DISABLE_HOSTED_SMTP === 'true' ||
+    process.env.RENDER === 'true' ||
+    process.env.IS_HOSTED_DEMO === 'true'
+  );
+}
+
 export async function verifySmtpConnection(): Promise<SmtpConnectionStatus> {
   const config = getSmtpConfig();
   const now = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
+
+  // Render Free outbound SMTP safeguard
+  if (isHostedSmtpDisabled()) {
+    return {
+      configured: false,
+      connected: false,
+      provider: 'GMAIL_SMTP',
+      host: config.host,
+      port: config.port,
+      user: config.user ? `${config.user.slice(0, 3)}***@***` : '(hosted preview)',
+      secure: config.secure,
+      testMode: true,
+      message: 'Gmail SMTP dispatch is disabled on Render Free (Render Free tier policy blocks outbound SMTP ports 25, 465, and 587). Live email dispatch is preserved for local command center demonstrations or optional future HTTPS email API.',
+      lastCheckedAt: now,
+    };
+  }
 
   if (!config.user || !config.appPassword) {
     return {
@@ -544,6 +568,21 @@ export async function sendEmergencyEmail(params: {
   }
 
   const targetEmail = validation.normalized;
+
+  // Render Free outbound SMTP safeguard
+  if (isHostedSmtpDisabled()) {
+    return {
+      success: false,
+      status: 'REJECTED',
+      provider: 'GMAIL_SMTP',
+      recipient: targetEmail,
+      responseSummary: 'Outbound SMTP is blocked on Render Free tier (ports 25, 465, and 587). Live email dispatch is disabled in this hosted demonstration.',
+      attemptCount: 0,
+      isTestMode: true,
+      error: 'HOSTED_SMTP_UNAVAILABLE',
+    };
+  }
+
   const idempotencyKey = params.idempotencyKey || `IDEMP:${params.payload.category}:${targetEmail}:${Date.now().toString().slice(-4)}`;
 
   // 1. Idempotency Check

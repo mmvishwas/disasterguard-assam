@@ -202,12 +202,34 @@ function checkDuplicate(idempotencyKey: string): boolean {
   return false;
 }
 
+export function isHostedSmsDisabled(): boolean {
+  return (
+    process.env.DISABLE_HOSTED_SMS === 'true' ||
+    process.env.RENDER === 'true' ||
+    process.env.IS_HOSTED_DEMO === 'true' ||
+    !process.env.SMS_GATEWAY_PASSWORD
+  );
+}
+
 /**
  * Verifies live connection to local Android SMS Gateway
  */
 export async function verifyAndroidGatewayConnection(): Promise<GatewayConnectionStatus> {
   const config = getAndroidGatewayConfig();
   const now = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
+
+  if (isHostedSmsDisabled()) {
+    return {
+      configured: false,
+      connected: false,
+      provider: 'ANDROID_GATEWAY',
+      gatewayUrl: '(hosted preview - private LAN disabled)',
+      message:
+        'Android SMS Gateway is disabled in hosted environment (Moto G85 gateway operates on private LAN at 10.4.1.2:8080). Local SMS dispatch is preserved for localhost command center runs.',
+      testMode: config.testMode,
+      lastCheckedAt: now,
+    };
+  }
 
   if (!config.gatewayUrl) {
     return {
@@ -413,6 +435,23 @@ export async function sendEmergencySms(params: {
 
   inFlightDispatches.add(idempotencyKey);
   try {
+    // 0. Hosted Environment Safeguard
+    // Moto G85 SMS Gateway resides on private LAN (10.4.1.2:8080).
+    // On Render/hosted deployments, real SMS dispatch is cleanly disabled.
+    if (isHostedSmsDisabled()) {
+      return {
+        success: false,
+        status: 'REJECTED',
+        provider: 'SIMULATED',
+        recipient: targetMobile,
+        responseSummary:
+          'SMS dispatch is unavailable in hosted environment: Android SMS Gateway operates on an isolated private local area network (LAN). Real SMS transmission is preserved for local command center demonstrations.',
+        attemptCount: 0,
+        isTestMode: true,
+        error: 'HOSTED_SMS_UNAVAILABLE',
+      };
+    }
+
     return await executeGatewaySubmission(config, targetMobile, idempotencyKey, params);
   } finally {
     inFlightDispatches.delete(idempotencyKey);

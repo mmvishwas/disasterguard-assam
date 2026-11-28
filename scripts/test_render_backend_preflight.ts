@@ -2,6 +2,9 @@ import 'dotenv/config';
 import http from 'http';
 import { app } from '../src/server/app.ts';
 import { createPool } from '../src/db/index.ts';
+import { verifySmtpConnection } from '../src/services/gmailSmtpService.ts';
+import { verifyAndroidGatewayConnection, sendEmergencySms } from '../src/services/androidSmsGatewayService.ts';
+import { sendPushNotification } from '../src/services/fcmPushService.ts';
 
 async function runPreflightTests() {
   console.log('====================================================');
@@ -125,6 +128,40 @@ async function runPreflightTests() {
       typeof floodData.riskScore === 'number' && floodData.riskScore >= 0 && floodData.riskScore <= 100,
       'Flood risk score is bounded [0, 100]'
     );
+
+    // 9. Render Free Outbound SMTP Safeguard
+    const origRender = process.env.RENDER;
+    process.env.RENDER = 'true';
+    const smtpStatus = await verifySmtpConnection();
+    assert(smtpStatus.connected === false, 'Hosted SMTP check reports connected: false on Render Free');
+    assert(smtpStatus.message.includes('Render Free'), 'Hosted SMTP check provides clear Render Free port policy explanation');
+
+    // 10. Render Free Android SMS Gateway Safeguard
+    const smsStatus = await verifyAndroidGatewayConnection();
+    assert(smsStatus.connected === false, 'Hosted Android SMS Gateway check reports connected: false on Render');
+    assert(smsStatus.message.includes('private LAN'), 'Hosted SMS Gateway check clarifies LAN isolation');
+
+    // 11. SMS Dispatch Rejection under Hosted Mode
+    const smsDispatch = await sendEmergencySms({
+      recipientMobile: '+919435022310',
+      messageText: 'Test alert message',
+      isAuthorizedTest: true,
+    });
+    assert(smsDispatch.success === false, 'Hosted SMS dispatch rejects real transmission with success: false');
+    assert(smsDispatch.provider === 'SIMULATED', 'Hosted SMS dispatch correctly labels provider as SIMULATED');
+    assert(smsDispatch.status === 'REJECTED', 'Hosted SMS dispatch sets status to REJECTED');
+
+    // 12. FCM Web Push Staging under Hosted Mode
+    const pushDispatch = await sendPushNotification({
+      fcmToken: 'fcm-dummy-token-for-test-purposes-only-32chars',
+      title: 'DisasterGuard Test',
+      body: 'Test notification body',
+      isAuthorizedTest: true,
+    });
+    assert(pushDispatch.success === false, 'Hosted live FCM push is gated with success: false when ENABLE_LIVE_PUSH_DISPATCH is unset');
+    assert(pushDispatch.provider === 'SIMULATED', 'Hosted push correctly labels provider as SIMULATED');
+
+    process.env.RENDER = origRender;
   } catch (err: any) {
     console.error('Test execution error:', err.message);
     failed++;

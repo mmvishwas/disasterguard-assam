@@ -12,34 +12,24 @@ services:
         value: production
       - key: PORT
         value: 10000
+      - key: ALLOWED_ORIGINS
+        value: https://disasterguard-assam-eight.vercel.app
       - key: EMERGENCY_NOTIFICATION_TEST_MODE
         value: "true"
+      - key: DISABLE_HOSTED_SMTP
+        value: "true"
+      - key: DISABLE_HOSTED_SMS
+        value: "true"
+      - key: ENABLE_LIVE_PUSH_DISPATCH
+        value: "false"
       - key: DATABASE_URL
-        sync: false
-      - key: EXTERNAL_ML_SERVICE_URL
         sync: false
       - key: FIREBASE_SERVICE_ACCOUNT_KEY
         sync: false
-      - key: VITE_FIREBASE_VAPID_PUBLIC_KEY
-        sync: false
-      - key: SMTP_HOST
-        value: smtp.gmail.com
-      - key: SMTP_PORT
-        value: "465"
-      - key: SMTP_SECURE
-        value: "true"
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_APP_PASSWORD
-        sync: false
-      - key: EMAIL_TEST_RECIPIENT
-        sync: false
-      - key: SMS_GATEWAY_URL
-        value: http://10.4.1.2:8080
-      - key: SMS_TEST_RECIPIENT
+      - key: EXTERNAL_ML_SERVICE_URL
         sync: false
 
-  # 2. DisasterGuard Python FastAPI ML Microservice
+  # 2. DisasterGuard Python FastAPI ML Microservice (Optional secondary service)
   - type: web
     name: disasterguard-ml-backend
     env: python

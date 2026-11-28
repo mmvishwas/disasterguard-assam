@@ -357,6 +357,22 @@ export async function sendPushNotification(params: {
       };
     }
 
+    // Hosted initial deployment safeguard: prevent live push dispatch unless explicitly enabled
+    if (process.env.RENDER === 'true' && process.env.ENABLE_LIVE_PUSH_DISPATCH !== 'true') {
+      return {
+        success: false,
+        status: 'REJECTED',
+        provider: 'SIMULATED',
+        fcmMessageId: `fcm-sim-${Date.now()}`,
+        recipientToken: maskedToken,
+        responseSummary:
+          'Live FCM push dispatch is disabled during initial hosted deployment. Web push message staged in database ledger. Configure ENABLE_LIVE_PUSH_DISPATCH=true to enable live HTTP v1 delivery.',
+        attemptCount: 0,
+        isTestMode: true,
+        error: 'HOSTED_PUSH_DISPATCH_DISABLED',
+      };
+    }
+
     // Prepare FCM HTTP v1 Message Payload
     const messagePayload = {
       token,
