@@ -1,0 +1,6 @@
+{
+  "name": "DisasterGuard – Assam Early Warning & Relief Command",
+  "description": "AI-assisted disaster early warning, GIS risk visualization, flood and landslide prediction, and relief resource allocation platform for Assam, India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

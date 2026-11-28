@@ -1,0 +1,99 @@
+{
+  "model_name": "Random Forest Classifier (Flood Next-Day Forecasting)",
+  "model_version": "1.0",
+  "model_type": "RandomForestClassifier",
+  "status": "EXPERIMENTAL_PROTOTYPE",
+  "prediction_target": "is_flood_active_next_day (24h horizon)",
+  "prediction_horizon": "24 hours",
+  "spatial_granularity": "Statewide aggregate indicator (NOT district/village localized)",
+  "features": [
+    "temperature_2m (°C)_mean",
+    "temperature_2m (°C)_max",
+    "temperature_2m (°C)_min",
+    "relative_humidity_2m (%)_mean",
+    "precipitation (mm)_sum",
+    "wind_speed_10m (km/h)_max",
+    "wind_gusts_10m (km/h)_max",
+    "surface_pressure (hPa)_mean",
+    "cloud_cover (%)_mean",
+    "rainfall_3day_mm",
+    "rainfall_7day_mm",
+    "rainfall_14day_mm",
+    "rainy_days_7day",
+    "humidity_3day_avg"
+  ],
+  "classes": [
+    "NO_FLOOD",
+    "FLOOD_ACTIVE"
+  ],
+  "default_threshold": 0.50,
+  "high_recall_threshold": 0.7967,
+  "data_split_architecture": {
+    "training_period": "2020-01-14 to 2022-12-31 (1,083 records; 51.4% positive)",
+    "test_holdout_period": "2023-01-01 to 2023-12-30 (364 records; 5.2% positive)",
+    "unrecorded_period": "2024 to 2026 (flagged as UNRECORDED_UNCERTAIN)"
+  },
+  "evaluation_benchmarks_2023_test": {
+    "random_forest_v1_threshold_0_50": {
+      "accuracy": 0.5137,
+      "balanced_accuracy": 0.6689,
+      "precision": 0.0842,
+      "recall": 0.8421,
+      "f1_score": 0.1531,
+      "roc_auc": 0.7535,
+      "pr_auc": 0.2636,
+      "brier_score": 0.2795,
+      "confusion_matrix": {
+        "true_negative": 171,
+        "false_positive": 174,
+        "false_negative": 3,
+        "true_positive": 16
+      }
+    },
+    "random_forest_v1_threshold_0_7967": {
+      "accuracy": 0.9148,
+      "balanced_accuracy": 0.6318,
+      "precision": 0.2500,
+      "recall": 0.3158,
+      "f1_score": 0.2791,
+      "confusion_matrix": {
+        "true_negative": 327,
+        "false_positive": 18,
+        "false_negative": 13,
+        "true_positive": 6
+      }
+    },
+    "persistence_baseline_t_plus_1_equals_t": {
+      "accuracy": 0.9286,
+      "balanced_accuracy": 0.6391,
+      "precision": 0.3158,
+      "recall": 0.3158,
+      "f1_score": 0.3158,
+      "confusion_matrix": {
+        "true_negative": 332,
+        "false_positive": 13,
+        "false_negative": 13,
+        "true_positive": 6
+      }
+    },
+    "seasonal_baseline_monsoon_months_jun_aug": {
+      "accuracy": 0.7720,
+      "balanced_accuracy": 0.7554,
+      "precision": 0.1522,
+      "recall": 0.7368,
+      "f1_score": 0.2523,
+      "confusion_matrix": {
+        "true_negative": 267,
+        "false_positive": 78,
+        "false_negative": 5,
+        "true_positive": 14
+      }
+    }
+  },
+  "scientific_findings_and_limitations": [
+    "High False-Positive Rate Root Cause: Training data (2020-2022) had a high base rate (51.4% flood days across the state). When applied to 2023 where only 5.2% of days were recorded, the model naturally overpredicted flood during typical monsoon weather.",
+    "Threshold Leakage Identification: The previously reported threshold of 0.7967 was discovered to have been fit directly against the 2023 holdout, inflating apparent accuracy at the expense of recall.",
+    "Statewide Label Limitation: The model predicts statewide flood occurrence, not localized district or village inundation. Hydrological river level sensors and embankment telemetry are needed for localized warning.",
+    "Experimental Status: Retained as an experimental baseline alongside heuristic flood risk scoring."
+  ]
+}

@@ -1,0 +1,46 @@
+{
+    "project_name": "Assam Disaster Early Warning and Relief Resource Allocation System",
+    "model_name": "Random Forest Classifier",
+    "prediction_type": "Next-day rainfall alert classification",
+    "model_version": "1.0",
+    "features": [
+        "temperature_2m (\u00b0C)_mean",
+        "temperature_2m (\u00b0C)_max",
+        "temperature_2m (\u00b0C)_min",
+        "relative_humidity_2m (%)_mean",
+        "precipitation (mm)_sum",
+        "wind_speed_10m (km/h)_max",
+        "wind_gusts_10m (km/h)_max",
+        "surface_pressure (hPa)_mean",
+        "cloud_cover (%)_mean",
+        "rainfall_3day_mm",
+        "rainfall_7day_mm",
+        "rainfall_14day_mm",
+        "rainy_days_7day",
+        "humidity_3day_avg"
+    ],
+    "classes": [
+        "LOW",
+        "MODERATE",
+        "HIGH"
+    ],
+    "rainfall_thresholds_mm": {
+        "moderate_95th_percentile": 67.06999999999988,
+        "high_99th_percentile": 132.49000000000007
+    },
+    "high_probability_threshold": 0.1,
+    "training_records": 1982,
+    "testing_records": 496,
+    "evaluation": {
+        "accuracy": 0.9495967741935484,
+        "balanced_accuracy": 0.6762711864406779,
+        "macro_f1": 0.59343853820598
+    },
+    "limitations": [
+        "Experimental rainfall-category forecasting prototype",
+        "Target categories are based on training-period rainfall percentiles",
+        "Not independently validated against observed flood events",
+        "Not an official government disaster warning system",
+        "Requires further validation before operational deployment"
+    ]
+}

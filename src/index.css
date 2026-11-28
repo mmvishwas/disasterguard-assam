@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Crimson Text', Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-serif: 'Crimson Text', Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-display: 'Crimson Text', Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: 'Crimson Text', Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+@layer base {
+  :root {
+    --font-display: 'Crimson Text', Georgia, Cambria, "Times New Roman", Times, serif;
+    --font-sans: 'Crimson Text', Georgia, Cambria, "Times New Roman", Times, serif;
+    --font-mono: 'Crimson Text', Georgia, Cambria, "Times New Roman", Times, serif;
+  }
+
+  html, body, button, input, select, textarea {
+    font-family: 'Crimson Text', Georgia, Cambria, "Times New Roman", Times, serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #f8fafc;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display, .font-sans {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.leaflet-container,
+.recharts-wrapper,
+.recharts-text,
+.recharts-tooltip-wrapper {
+  font-family: 'Crimson Text', Georgia, Cambria, "Times New Roman", Times, serif !important;
+}
+
+.leaflet-container {
+  z-index: 10;
+}

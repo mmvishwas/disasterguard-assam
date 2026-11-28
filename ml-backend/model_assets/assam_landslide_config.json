@@ -1,0 +1,249 @@
+{
+  "model_name": "Assam Landslide Susceptibility Classifier (Scientific V2)",
+  "model_version": "2.0.0",
+  "version": "2.0.0",
+  "model_type": "Random_Forest",
+  "algorithm": "RandomForestClassifier(n_estimators=200, max_depth=6, min_samples_leaf=5, class_weight='balanced')",
+  "features": [
+    "Elevation_m",
+    "Slope_Deg",
+    "Rainfall_Annual_mm",
+    "Geological_Unit"
+  ],
+  "target": "is_landslide_susceptible",
+  "classes": [
+    "LOW_SUSCEPTIBILITY_BACKGROUND",
+    "SUSCEPTIBLE_FAILURE_ZONE"
+  ],
+  "default_threshold": 0.5,
+  "scientific_integrity_guarantees": [
+    "Identical Copernicus DEM 90m slope calculation method applied to both positive and background locations without artificial additives (+18 deg) or synthetic caps.",
+    "Representative background sampling across overlapping hill, ridge, and piedmont terrain outside 2.0 km buffer.",
+    "Eliminated artificial lithology target leakage (Material Involved was replaced by broad regional geological mapping applicable to both classes).",
+    "Excluded geographic coordinates (Latitude, Longitude) from features to prevent spatial memorization.",
+    "Realistic susceptibility accuracy (not 100% artificial accuracy)."
+  ],
+  "holdout_evaluation_karbi_plateau": {
+    "accuracy": 0.7702,
+    "balanced_accuracy": 0.7709,
+    "precision": 0.7484,
+    "recall": 0.7933,
+    "f1_score": 0.7702,
+    "roc_auc": 0.8717,
+    "pr_auc": 0.8374,
+    "confusion_matrix": [
+      [
+        119,
+        40
+      ],
+      [
+        31,
+        119
+      ]
+    ]
+  },
+  "spatial_cross_validation_4_fold": {
+    "mean_accuracy": 0.6459,
+    "mean_balanced_accuracy": 0.5575,
+    "mean_f1": 0.4138,
+    "mean_roc_auc": 0.7084,
+    "mean_pr_auc": 0.6635
+  },
+  "ablation_results": [
+    {
+      "Ablation": "Full_Features",
+      "Model": "Logistic Regression",
+      "Mean_Accuracy": 0.6723,
+      "Mean_Balanced_Acc": 0.5655,
+      "Mean_Recall": 0.4266,
+      "Mean_Precision": 0.5443,
+      "Mean_F1": 0.4778,
+      "Mean_ROC_AUC": 0.5938,
+      "Mean_PR_AUC": 0.5906
+    },
+    {
+      "Ablation": "Full_Features",
+      "Model": "Random Forest",
+      "Mean_Accuracy": 0.6459,
+      "Mean_Balanced_Acc": 0.5575,
+      "Mean_Recall": 0.3606,
+      "Mean_Precision": 0.5494,
+      "Mean_F1": 0.4138,
+      "Mean_ROC_AUC": 0.7084,
+      "Mean_PR_AUC": 0.6635
+    },
+    {
+      "Ablation": "Full_Features",
+      "Model": "HistGradientBoosting",
+      "Mean_Accuracy": 0.6018,
+      "Mean_Balanced_Acc": 0.5518,
+      "Mean_Recall": 0.3678,
+      "Mean_Precision": 0.557,
+      "Mean_F1": 0.4083,
+      "Mean_ROC_AUC": 0.6329,
+      "Mean_PR_AUC": 0.5907
+    },
+    {
+      "Ablation": "Full_Features",
+      "Model": "XGBoost",
+      "Mean_Accuracy": 0.6177,
+      "Mean_Balanced_Acc": 0.5767,
+      "Mean_Recall": 0.4249,
+      "Mean_Precision": 0.5914,
+      "Mean_F1": 0.4473,
+      "Mean_ROC_AUC": 0.6388,
+      "Mean_PR_AUC": 0.5992
+    },
+    {
+      "Ablation": "No_Geology (Topography + Rain)",
+      "Model": "Logistic Regression",
+      "Mean_Accuracy": 0.543,
+      "Mean_Balanced_Acc": 0.5237,
+      "Mean_Recall": 0.3902,
+      "Mean_Precision": 0.5191,
+      "Mean_F1": 0.3586,
+      "Mean_ROC_AUC": 0.6312,
+      "Mean_PR_AUC": 0.6113
+    },
+    {
+      "Ablation": "No_Geology (Topography + Rain)",
+      "Model": "Random Forest",
+      "Mean_Accuracy": 0.6073,
+      "Mean_Balanced_Acc": 0.5781,
+      "Mean_Recall": 0.3594,
+      "Mean_Precision": 0.5521,
+      "Mean_F1": 0.3952,
+      "Mean_ROC_AUC": 0.6758,
+      "Mean_PR_AUC": 0.5994
+    },
+    {
+      "Ablation": "No_Geology (Topography + Rain)",
+      "Model": "HistGradientBoosting",
+      "Mean_Accuracy": 0.5948,
+      "Mean_Balanced_Acc": 0.5678,
+      "Mean_Recall": 0.4222,
+      "Mean_Precision": 0.5522,
+      "Mean_F1": 0.423,
+      "Mean_ROC_AUC": 0.6117,
+      "Mean_PR_AUC": 0.5749
+    },
+    {
+      "Ablation": "No_Geology (Topography + Rain)",
+      "Model": "XGBoost",
+      "Mean_Accuracy": 0.5989,
+      "Mean_Balanced_Acc": 0.5652,
+      "Mean_Recall": 0.4429,
+      "Mean_Precision": 0.5516,
+      "Mean_F1": 0.4401,
+      "Mean_ROC_AUC": 0.6081,
+      "Mean_PR_AUC": 0.5672
+    },
+    {
+      "Ablation": "Pure_Topography (Slope + Elev)",
+      "Model": "Logistic Regression",
+      "Mean_Accuracy": 0.5269,
+      "Mean_Balanced_Acc": 0.575,
+      "Mean_Recall": 0.6958,
+      "Mean_Precision": 0.529,
+      "Mean_F1": 0.5451,
+      "Mean_ROC_AUC": 0.6678,
+      "Mean_PR_AUC": 0.6447
+    },
+    {
+      "Ablation": "Pure_Topography (Slope + Elev)",
+      "Model": "Random Forest",
+      "Mean_Accuracy": 0.6308,
+      "Mean_Balanced_Acc": 0.6426,
+      "Mean_Recall": 0.6515,
+      "Mean_Precision": 0.6217,
+      "Mean_F1": 0.6003,
+      "Mean_ROC_AUC": 0.7037,
+      "Mean_PR_AUC": 0.6599
+    },
+    {
+      "Ablation": "Pure_Topography (Slope + Elev)",
+      "Model": "HistGradientBoosting",
+      "Mean_Accuracy": 0.5754,
+      "Mean_Balanced_Acc": 0.6274,
+      "Mean_Recall": 0.636,
+      "Mean_Precision": 0.5863,
+      "Mean_F1": 0.5558,
+      "Mean_ROC_AUC": 0.6899,
+      "Mean_PR_AUC": 0.6824
+    },
+    {
+      "Ablation": "Pure_Topography (Slope + Elev)",
+      "Model": "XGBoost",
+      "Mean_Accuracy": 0.5532,
+      "Mean_Balanced_Acc": 0.6117,
+      "Mean_Recall": 0.6181,
+      "Mean_Precision": 0.5736,
+      "Mean_F1": 0.5314,
+      "Mean_ROC_AUC": 0.6859,
+      "Mean_PR_AUC": 0.6778
+    },
+    {
+      "Ablation": "No_Slope (Elev + Rain + Geology)",
+      "Model": "Logistic Regression",
+      "Mean_Accuracy": 0.673,
+      "Mean_Balanced_Acc": 0.5718,
+      "Mean_Recall": 0.4163,
+      "Mean_Precision": 0.5418,
+      "Mean_F1": 0.4698,
+      "Mean_ROC_AUC": 0.5212,
+      "Mean_PR_AUC": 0.5587
+    },
+    {
+      "Ablation": "No_Slope (Elev + Rain + Geology)",
+      "Model": "Random Forest",
+      "Mean_Accuracy": 0.6164,
+      "Mean_Balanced_Acc": 0.5468,
+      "Mean_Recall": 0.293,
+      "Mean_Precision": 0.523,
+      "Mean_F1": 0.3546,
+      "Mean_ROC_AUC": 0.5958,
+      "Mean_PR_AUC": 0.5931
+    },
+    {
+      "Ablation": "No_Slope (Elev + Rain + Geology)",
+      "Model": "HistGradientBoosting",
+      "Mean_Accuracy": 0.5902,
+      "Mean_Balanced_Acc": 0.5302,
+      "Mean_Recall": 0.3255,
+      "Mean_Precision": 0.4913,
+      "Mean_F1": 0.3523,
+      "Mean_ROC_AUC": 0.5557,
+      "Mean_PR_AUC": 0.5592
+    },
+    {
+      "Ablation": "No_Slope (Elev + Rain + Geology)",
+      "Model": "XGBoost",
+      "Mean_Accuracy": 0.5706,
+      "Mean_Balanced_Acc": 0.5176,
+      "Mean_Recall": 0.3304,
+      "Mean_Precision": 0.4639,
+      "Mean_F1": 0.3452,
+      "Mean_ROC_AUC": 0.5515,
+      "Mean_PR_AUC": 0.542
+    }
+  ],
+  "feature_importance_ranking": [
+    {
+      "feature": "Geological_Unit",
+      "mean_importance": 0.1452
+    },
+    {
+      "feature": "Elevation_m",
+      "mean_importance": 0.123
+    },
+    {
+      "feature": "Slope_Deg",
+      "mean_importance": 0.0554
+    },
+    {
+      "feature": "Rainfall_Annual_mm",
+      "mean_importance": 0.055
+    }
+  ],
+  "semantic_disclaimer": "SCIENTIFIC SUSCEPTIBILITY ESTIMATE: Predicts long-term relative geotechnical susceptibility to slope failure based on DEM slope, elevation, climatological rainfall normal, and regional bedrock geology. Does not represent calibrated deterministic probabilities of immediate slope failure timing."
+}

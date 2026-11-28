@@ -1,0 +1,78 @@
+{
+  "model_name": "Random Forest Classifier (Flood Next-Day Forecasting)",
+  "model_version": "1.0",
+  "algorithm": "RandomForestClassifier",
+  "prediction_target": "is_flood_active_next_day",
+  "prediction_horizon": "24 hours (t+1)",
+  "features": [
+    "temperature_2m (\u00b0C)_mean",
+    "temperature_2m (\u00b0C)_max",
+    "temperature_2m (\u00b0C)_min",
+    "relative_humidity_2m (%)_mean",
+    "precipitation (mm)_sum",
+    "wind_speed_10m (km/h)_max",
+    "wind_gusts_10m (km/h)_max",
+    "surface_pressure (hPa)_mean",
+    "cloud_cover (%)_mean",
+    "rainfall_3day_mm",
+    "rainfall_7day_mm",
+    "rainfall_14day_mm",
+    "rainy_days_7day",
+    "humidity_3day_avg"
+  ],
+  "classes": [
+    "NO_FLOOD",
+    "FLOOD_ACTIVE"
+  ],
+  "default_threshold": 0.7967,
+  "evaluation_2023_test": {
+    "accuracy": 0.5137,
+    "balanced_accuracy": 0.6689,
+    "precision": 0.0842,
+    "recall": 0.8421,
+    "f1_score": 0.1531,
+    "roc_auc": 0.7535,
+    "pr_auc": 0.2636,
+    "brier_score": 0.2795,
+    "confusion_matrix": [
+      [
+        171,
+        174
+      ],
+      [
+        3,
+        16
+      ]
+    ]
+  },
+  "training_metadata": {
+    "train_samples": 1083,
+    "test_samples": 364,
+    "train_date_range": "2020-01-14 to 2022-12-31",
+    "test_date_range": "2023-01-01 to 2023-12-30",
+    "embargo_gap_days": 14,
+    "ground_truth_source": "IMD Extreme Weather Events / India Flood Inventory v3 (916 Assam records)",
+    "top_features": [
+      {
+        "feature": "rainfall_14day_mm",
+        "importance": 0.13979004218295493
+      },
+      {
+        "feature": "temperature_2m (\u00b0C)_min",
+        "importance": 0.13291622695992605
+      },
+      {
+        "feature": "surface_pressure (hPa)_mean",
+        "importance": 0.11601574532280687
+      },
+      {
+        "feature": "temperature_2m (\u00b0C)_mean",
+        "importance": 0.08811387309587974
+      },
+      {
+        "feature": "humidity_3day_avg",
+        "importance": 0.08047064604088812
+      }
+    ]
+  }
+}
