@@ -30,7 +30,7 @@ async function startServer() {
     app.use(express.static(distPath));
     // SPA fallback: only fallback HTML for client navigation paths (not API or assets/source files)
     app.get('*', (req, res) => {
-      if (!req.path.startsWith('/api') && !req.path.startsWith('/src') && !path.extname(req.path)) {
+      if (!req.path.startsWith('/api') && req.path !== '/health' && !req.path.startsWith('/src') && !path.extname(req.path)) {
         res.sendFile(path.join(distPath, 'index.html'));
       } else {
         res.status(404).json({ error: 'Not found', path: req.path });

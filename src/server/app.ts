@@ -100,16 +100,21 @@ export function createExpressApp() {
   const app = express();
 
   // Restrict CORS origins; prevent open wildcard in production
-  const allowedOrigins = process.env.ALLOWED_ORIGINS
-    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
-    : [
-        'http://localhost:3000',
-        'http://127.0.0.1:3000',
-        'http://localhost:5173',
-        'http://127.0.0.1:5173',
-        'http://localhost:4173',
-        process.env.APP_URL,
-      ].filter(Boolean);
+  const defaultAllowedOrigins = [
+    'https://disasterguard-assam-eight.vercel.app',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:4173',
+    process.env.APP_URL,
+  ].filter(Boolean) as string[];
+
+  const envOrigins = process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+    : [];
+
+  const allowedOrigins = Array.from(new Set([...defaultAllowedOrigins, ...envOrigins]));
 
   app.use(
     cors({
@@ -122,7 +127,7 @@ export function createExpressApp() {
         ) {
           return callback(null, true);
         }
-        return callback(new Error('Cross-Origin Request Blocked by DisasterGuard Security Policy'));
+        return callback(null, false);
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -146,14 +151,16 @@ export function createExpressApp() {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ limit: '1mb', extended: true }));
 
-  // Health check endpoint
-  app.get('/api/health', (_req, res) => {
+  // Health check endpoints (supports both /api/health and /health)
+  const sendHealthCheck = (_req: express.Request, res: express.Response) => {
     res.json({
       status: 'OK',
       timestamp: new Date().toISOString(),
       platform: 'DisasterGuard Assam Early Warning & Relief Command',
     });
-  });
+  };
+  app.get('/api/health', sendHealthCheck);
+  app.get('/health', sendHealthCheck);
 
   // 1. Dashboard & Full Platform State Endpoint
   app.get('/api/dashboard', optionalAuth, async (_req: AuthRequest, res) => {
@@ -293,7 +300,16 @@ export function createExpressApp() {
   // 4b. Dedicated Rainfall Alert Random Forest Model Inference Endpoint
   app.post('/api/predict/rainfall-alert', optionalAuth, async (req: AuthRequest, res) => {
     try {
-      const serviceUrl = EXTERNAL_ML_CONFIG.endpointUrl || 'http://localhost:8000';
+      const serviceUrl = EXTERNAL_ML_CONFIG.endpointUrl;
+      if (!serviceUrl) {
+        return res.status(503).json({
+          error: 'FastAPI ML microservice is not configured or pending deployment.',
+          status: 'UNAVAILABLE',
+          hint: process.env.NODE_ENV === 'production'
+            ? 'FastAPI microservice URL pending deployment on Render.'
+            : 'Set EXTERNAL_ML_SERVICE_URL or start Python FastAPI on port 8000.'
+        });
+      }
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3000);
 
@@ -351,8 +367,10 @@ export function createExpressApp() {
       res.json(data);
     } catch (error: any) {
       res.status(502).json({
-        error: error.message || 'FastAPI ML microservice is offline or unreachable on port 8000.',
-        hint: 'Ensure Python FastAPI is running at http://localhost:8000'
+        error: error.message || 'FastAPI ML microservice is offline or unreachable.',
+        hint: process.env.NODE_ENV === 'production'
+          ? 'FastAPI microservice is pending deployment.'
+          : 'Ensure Python FastAPI is running at http://localhost:8000'
       });
     }
   });
